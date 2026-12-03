@@ -1,457 +1,1611 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-AR">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<meta name="theme-color" content="#0f172a" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="Nuestro Hogar" />
-<title>Nuestro Hogar • Dani & Gabi</title>
-<script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
-<link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
-<link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
-<link href="[https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap)" rel="stylesheet">
-<style>
-* { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
-body { background-color: #090d16; color: #f8fafc; overscroll-behavior-y: none; }
-.glass { background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08); }
-.card-item { background: #111827; border: 1px solid rgba(255, 255, 255, 0.06); transition: transform 0.15s ease, border-color 0.15s ease; }
-.card-item:active { transform: scale(0.985); }
-.no-scrollbar::-webkit-scrollbar { display: none; }
-.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-.animate-fade { animation: fadeIn 0.22s ease-out forwards; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Nuestro Hogar" />
+  <meta name="theme-color" content="#F4F5F9" />
+  <title>Nuestro Hogar</title>
+
+  <!-- Chart.js para el gráfico de torta -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-app: #F4F5F9;
+      --bg-card: #FFFFFF;
+      --bg-input: #F0F2F7;
+      --brand-dark: #22173B;
+      --brand-purple: #5B2C82;
+      --brand-magenta: #C8286B;
+      --brand-orange: #F37335;
+      --brand-yellow: #FBB03B;
+      --text-main: #1E192B;
+      --text-muted: #6E6A7C;
+      --border-light: #E6E8F0;
+      --success: #16A34A;
+      --danger: #DC2626;
+      --grad-brand: linear-gradient(135deg, #3A3F9E 0%, #8E246E 45%, #EE6C37 80%, #FBB03B 100%);
+      --grad-dani: linear-gradient(135deg, #F37335 0%, #FBB03B 100%);
+      --grad-gabi: linear-gradient(135deg, #4B2C82 0%, #C8286B 100%);
+      --safe-top: env(safe-area-inset-top, 12px);
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: calc(82px + var(--safe-bottom));
+    }
+
+    input, select, button {
+      font-family: inherit;
+      font-size: 16px;
+    }
+
+    #profile-screen {
+      position: fixed;
+      inset: 0;
+      background: #F7F8FC;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    #profile-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.03);
+    }
+
+    .logo-wrapper {
+      margin-bottom: 36px;
+      max-width: 290px;
+      width: 100%;
+    }
+
+    .profile-prompt {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--brand-dark);
+      margin-bottom: 24px;
+    }
+
+    .profiles-grid {
+      display: flex;
+      gap: 22px;
+      justify-content: center;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .profile-card {
+      flex: 1;
+      background: #FFFFFF;
+      border: 2px solid var(--border-light);
+      border-radius: 22px;
+      padding: 22px 14px;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      box-shadow: 0 8px 24px rgba(34, 23, 59, 0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .profile-card:active {
+      transform: scale(0.95);
+    }
+
+    .profile-card.dani:hover { border-color: var(--brand-orange); }
+    .profile-card.gabi:hover { border-color: var(--brand-magenta); }
+
+    .avatar-circle {
+      width: 72px;
+      height: 72px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      font-weight: 800;
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+    }
+
+    .avatar-dani { background: var(--grad-dani); }
+    .avatar-gabi { background: var(--grad-gabi); }
+
+    .profile-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--brand-dark);
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-light);
+      padding: calc(10px + var(--safe-top)) 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--brand-dark);
+      letter-spacing: -0.4px;
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-light);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--brand-dark);
+      cursor: pointer;
+    }
+
+    .user-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .tab-view {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border-light);
+      box-shadow: 0 2px 10px rgba(34, 23, 59, 0.03);
+    }
+
+    .section-heading {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--brand-dark);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .quick-form {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .quick-form.column {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-field {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1.5px solid transparent;
+      border-radius: 12px;
+      padding: 11px 14px;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+      min-width: 0;
+    }
+
+    .input-field:focus {
+      background: #FFFFFF;
+      border-color: var(--brand-purple);
+    }
+
+    .btn-primary {
+      background: var(--brand-dark);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .btn-primary.gradient {
+      background: var(--grad-brand);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-sm.repeat {
+      color: var(--brand-purple);
+      border-color: #DFD3F2;
+      background: #F8F5FC;
+    }
+
+    .btn-sm.danger {
+      color: var(--danger);
+      border-color: #FECACA;
+      background: #FEF2F2;
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 10px 14px 10px 38px;
+      font-size: 15px;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--brand-magenta);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 15px;
+      pointer-events: none;
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      background: #FAFBFD;
+      border: 1px solid var(--border-light);
+      border-radius: 13px;
+    }
+
+    .list-item.today-highlight {
+      background: #FFF9F2;
+      border-color: #FBD3A8;
+    }
+
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .check-circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid #CBD0DF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      background: #FFFFFF;
+      color: transparent;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .check-circle.checked {
+      background: var(--success);
+      border-color: var(--success);
+      color: #FFFFFF;
+    }
+
+    .item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .item-title.done {
+      text-decoration: line-through;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .item-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .author-tag {
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+    }
+
+    .author-tag.Dani {
+      background: #FFF0E6;
+      color: #D95B18;
+    }
+
+    .author-tag.Gabi {
+      background: #F3E8FF;
+      color: #6B21A8;
+    }
+
+    .today-pill {
+      background: #F37335;
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+      padding: 18px 8px;
+    }
+
+    .welcome-banner {
+      background: var(--grad-brand);
+      color: #FFFFFF;
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 22px rgba(142, 36, 110, 0.18);
+    }
+
+    .welcome-banner h2 {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .welcome-banner p {
+      font-size: 13px;
+      opacity: 0.92;
+    }
+
+    .home-summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .mini-stat {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 14px;
+      cursor: pointer;
+    }
+
+    .mini-stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .mini-stat-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--brand-dark);
+      margin-top: 4px;
+    }
+
+    .chart-wrapper {
+      position: relative;
+      max-width: 230px;
+      margin: 8px auto 14px;
+    }
+
+    .split-legend {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .legend-box {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #FAFBFD;
+      border: 1px solid var(--border-light);
+    }
+
+    .legend-box strong {
+      display: block;
+      font-size: 16px;
+      margin-top: 2px;
+    }
+
+    .bar-stat-row {
+      margin-bottom: 10px;
+    }
+
+    .bar-stat-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--grad-brand);
+      border-radius: 999px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px calc(8px + var(--safe-bottom));
+      z-index: 200;
+      box-shadow: 0 -4px 16px rgba(34, 23, 59, 0.05);
+    }
+
+    .nav-btn {
+      position: relative;
+      flex: 1;
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .nav-btn.active {
+      color: var(--brand-magenta);
+    }
+
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      top: -8px;
+      width: 28px;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: var(--grad-brand);
+    }
+
+    .nav-icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: 0;
+      right: 18%;
+      background: #EF4444;
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 800;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #FFFFFF;
+    }
+
+    .nav-badge.show {
+      display: flex;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 23, 59, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 500;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #FFFFFF;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+    }
+
+    .modal-card h3 {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--brand-dark);
+      margin-bottom: 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 14px;
+    }
+  </style>
 </head>
-<body class="min-h-screen pb-28 selection:bg-emerald-500 selection:text-white">
-<header class="sticky top-0 z-30 glass px-4 pt-4 pb-3 border-b border-slate-800/80">
-<div class="max-w-lg mx-auto flex items-center justify-between">
-<div class="flex items-center gap-2.5">
-<div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
-<svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-<path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-</svg>
-</div>
-<div>
-<h1 class="text-base font-extrabold tracking-tight text-white leading-none">Nuestro Hogar</h1>
-<div class="flex items-center gap-1.5 mt-1">
-<span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-<span id="syncText" class="text-[11px] font-medium text-slate-400">Conectando...</span>
-</div>
-</div>
-</div>
-<div class="flex items-center bg-slate-900/90 p-1 rounded-xl border border-slate-800">
-<button id="userDani" onclick="setActiveUser('Dani')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all">Dani</button>
-<button id="userGabi" onclick="setActiveUser('Gabi')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all">Gabi</button>
-</div>
-</div>
-</header>
-<main class="max-w-lg mx-auto px-4 pt-4">
-<section id="view-gastos" class="space-y-4 animate-fade">
-<div class="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/60 border border-slate-800 p-4 shadow-xl">
-<div class="flex items-center justify-between mb-2">
-<span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total del mes</span>
-<input type="month" id="monthFilter" class="bg-slate-800/90 text-slate-200 text-xs font-semibold px-2.5 py-1 rounded-lg border border-slate-700 outline-none" />
-</div>
-<div class="flex items-baseline justify-between">
-<p id="totalMonthAmount" class="text-3xl font-extrabold text-white tracking-tight">$ 0</p>
-<span id="expenseCountBadge" class="text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full">0 gastos</span>
-</div>
-<div class="grid grid-cols-2 gap-2.5 mt-4 pt-3 border-t border-slate-800/80">
-<div class="bg-slate-950/60 rounded-xl px-3 py-2 border border-slate-800/60">
-<div class="flex items-center justify-between">
-<span class="text-[11px] font-semibold text-pink-400">Dani</span>
-<span id="daniPercent" class="text-[10px] text-slate-500 font-bold">0%</span>
-</div>
-<p id="daniTotal" class="text-sm font-bold text-slate-100 mt-0.5">$ 0</p>
-</div>
-<div class="bg-slate-950/60 rounded-xl px-3 py-2 border border-slate-800/60">
-<div class="flex items-center justify-between">
-<span class="text-[11px] font-semibold text-sky-400">Gabi</span>
-<span id="gabiPercent" class="text-[10px] text-slate-500 font-bold">0%</span>
-</div>
-<p id="gabiTotal" class="text-sm font-bold text-slate-100 mt-0.5">$ 0</p>
-</div>
-</div>
-</div>
-<div id="categoryChips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-<div class="space-y-2.5" id="expensesList"></div>
-</section>
-<section id="view-tareas" class="hidden space-y-4 animate-fade">
-<div class="flex items-center justify-between">
-<div>
-<h2 class="text-lg font-extrabold text-white">Tareas del Hogar</h2>
-<p class="text-xs text-slate-400">Pendientes compartidos en tiempo real</p>
-</div>
-<span id="tasksCounter" class="text-xs font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/25 px-3 py-1 rounded-full">0 pendientes</span>
-</div>
-<form onsubmit="addTaskItem(event, 'tarea')" class="flex gap-2">
-<input type="text" id="newTaskInput" placeholder="Ej: Llamar al gasista, limpiar patio..." required
-class="flex-1 bg-slate-900 border border-slate-800 focus:border-indigo-500 rounded-xl px-3.5 py-3 text-sm text-white placeholder-slate-500 outline-none" />
-<button type="submit" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-bold px-4 rounded-xl text-sm shadow-lg shadow-indigo-600/20 transition-all">
-+
-</button>
-</form>
-<div id="tasksList" class="space-y-2"></div>
-</section>
-<section id="view-compras" class="hidden space-y-4 animate-fade">
-<div class="flex items-center justify-between">
-<div>
-<h2 class="text-lg font-extrabold text-white">Lista de Compras</h2>
-<p class="text-xs text-slate-400">Súper, ferretería, farmacia y mascotas</p>
-</div>
-<button onclick="clearCompleted('compra')" class="text-xs font-semibold text-slate-400 hover:text-rose-400 transition-colors">Limpiar tachados</button>
-</div>
-<form onsubmit="addTaskItem(event, 'compra')" class="flex gap-2">
-<input type="text" id="newShopInput" placeholder="Ej: Yerba, comida perro, tornillos..." required
-class="flex-1 bg-slate-900 border border-slate-800 focus:border-amber-500 rounded-xl px-3.5 py-3 text-sm text-white placeholder-slate-500 outline-none" />
-<button type="submit" class="bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-extrabold px-4 rounded-xl text-sm shadow-lg shadow-amber-500/20 transition-all">
-+
-</button>
-</form>
-<div id="shoppingList" class="space-y-2"></div>
-</section>
-<section id="view-eventos" class="hidden space-y-4 animate-fade">
-<div>
-<h2 class="text-lg font-extrabold text-white">Fechas y Eventos</h2>
-<p class="text-xs text-slate-400">Turnos, vencimientos, cumpleaños y planes</p>
-</div>
-<form onsubmit="addEventItem(event)" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
-<input type="text" id="newEventTitle" placeholder="Ej: Turno pediatra Cande / Vence luz..." required
-class="w-full bg-slate-950 border border-slate-800 focus:border-teal-500 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none" />
-<div class="flex gap-2">
-<input type="date" id="newEventDate" required
-class="flex-1 bg-slate-950 border border-slate-800 focus:border-teal-500 rounded-xl px-3 py-2 text-xs font-semibold text-slate-200 outline-none" />
-<button type="submit" class="bg-teal-600 hover:bg-teal-500 active:scale-95 text-white font-bold px-4 py-2 rounded-xl text-xs shadow-lg shadow-teal-600/20 transition-all">
-Agendar
-</button>
-</div>
-</form>
-<div id="eventsList" class="space-y-2.5"></div>
-</section>
-</main>
-<button id="fabAddExpense" onclick="openExpenseModal()"
-class="fixed bottom-24 right-5 z-30 w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-slate-950 shadow-xl shadow-emerald-500/30 flex items-center justify-center active:scale-90 transition-transform">
-<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
-<path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-</svg>
-</button>
-<div id="expenseModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
-<div class="w-full max-w-lg bg-slate-900 border-t sm:border border-slate-800 rounded-t-3xl sm:rounded-3xl p-5 space-y-4 animate-fade">
-<div class="flex items-center justify-between">
-<h3 class="text-base font-extrabold text-white">Nuevo Gasto Compartido</h3>
-<button onclick="closeExpenseModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center font-bold">✕</button>
-</div>
-<form onsubmit="saveExpense(event)" class="space-y-3.5">
-<div>
-<label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Monto ($)</label>
-<input type="number" step="0.01" inputmode="decimal" id="expAmount" placeholder="0" required
-class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-4 py-3 text-2xl font-extrabold text-emerald-400 placeholder-slate-700 outline-none" />
-</div>
-<div>
-<label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Descripción</label>
-<input type="text" id="expTitle" placeholder="Ej: Compra carnicería, luz EPE, cerámicos..." required
-class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-600 outline-none" />
-</div>
-<div class="grid grid-cols-2 gap-3">
-<div>
-<label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Categoría</label>
-<select id="expCategory" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs font-semibold text-white outline-none">
-<option value="Súper y Almacén">🛒 Súper y Almacén</option>
-<option value="Servicios y Facturas">⚡ Servicios y Facturas</option>
-<option value="Obra y Hogar">🧱 Obra y Hogar</option>
-<option value="Familia y Mascotas">🐾 Familia y Mascotas</option>
-<option value="Vehículos y Nafta">🏍️ Vehículos y Nafta</option>
-<option value="Varios">📦 Varios</option>
-</select>
-</div>
-<div>
-<label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Fecha</label>
-<input type="date" id="expDate" required
-class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs font-semibold text-white outline-none" />
-</div>
-</div>
-<button type="submit" id="btnSaveExpense"
-class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition-all">
-Guardar Gasto
-</button>
-</form>
-</div>
-</div>
-<nav class="fixed bottom-0 inset-x-0 z-40 glass border-t border-slate-800/90 px-2 py-2">
-<div class="max-w-lg mx-auto grid grid-cols-4 gap-1">
-<button onclick="switchTab('gastos')" id="nav-gastos" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-400 bg-emerald-500/10">
-<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-<span class="text-[10px] font-bold mt-1">Gastos</span>
-</button>
-<button onclick="switchTab('tareas')" id="nav-tareas" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400">
-<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
-<span class="text-[10px] font-bold mt-1">Tareas</span>
-</button>
-<button onclick="switchTab('compras')" id="nav-compras" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400">
-<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-<span class="text-[10px] font-bold mt-1">Compras</span>
-</button>
-<button onclick="switchTab('eventos')" id="nav-eventos" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400">
-<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-<span class="text-[10px] font-bold mt-1">Eventos</span>
-</button>
-</div>
-</nav>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-import {
-getFirestore, collection, addDoc, onSnapshot, query, orderBy,
-doc, updateDoc, deleteDoc, serverTimestamp
-} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-const firebaseConfig = {
-apiKey: "AIzaSyA6k8BQIrnbJNv03ahNc-KDOFc8uNQwB6o",
-authDomain: "nuestro-hogar-20885.firebaseapp.com",
-projectId: "nuestro-hogar-20885",
-storageBucket: "nuestro-hogar-20885.firebasestorage.app",
-messagingSenderId: "814775929097",
-appId: "1:814775929097:web:1e4c55ae033b8a705f2bd8",
-measurementId: "G-BRL66F7ESC"
-};
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-let activeUser = localStorage.getItem('nh_active_user') || 'Gabi';
-let selectedCategory = 'Todas';
-let allExpenses = [];
-let allItems = [];
-let allEvents = [];
-const CATEGORIES = [
-'Todas',
-'Súper y Almacén',
-'Servicios y Facturas',
-'Obra y Hogar',
-'Familia y Mascotas',
-'Vehículos y Nafta',
-'Varios'
-];
-const CAT_ICONS = {
-'Súper y Almacén': '🛒',
-'Servicios y Facturas': '⚡',
-'Obra y Hogar': '🧱',
-'Familia y Mascotas': '🐾',
-'Vehículos y Nafta': '🏍️',
-'Varios': '📦'
-};
-const todayStr = new Date().toISOString().split('T')[0];
-const currentMonthStr = todayStr.slice(0, 7);
-document.getElementById('monthFilter').value = currentMonthStr;
-document.getElementById('expDate').value = todayStr;
-document.getElementById('newEventDate').value = todayStr;
-window.setActiveUser = (user) => {
-activeUser = user;
-localStorage.setItem('nh_active_user', user);
-const btnDani = document.getElementById('userDani');
-const btnGabi = document.getElementById('userGabi');
-if (user === 'Dani') {
-btnDani.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-pink-500 text-white shadow';
-btnGabi.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400';
-} else {
-btnGabi.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-sky-500 text-white shadow';
-btnDani.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400';
-}
-};
-setActiveUser(activeUser);
-window.switchTab = (tab) => {
-['gastos', 'tareas', 'compras', 'eventos'].forEach(t => {
-document.getElementById(⁠view-${t}⁠).classList.add('hidden');
-const nav = document.getElementById(⁠nav-${t}⁠);
-nav.classList.remove('text-emerald-400', 'bg-emerald-500/10');
-nav.classList.add('text-slate-400');
-});
-document.getElementById(⁠view-${tab}⁠).classList.remove('hidden');
-const activeNav = document.getElementById(⁠nav-${tab}⁠);
-activeNav.classList.remove('text-slate-400');
-activeNav.classList.add('text-emerald-400', 'bg-emerald-500/10');
-const fab = document.getElementById('fabAddExpense');
-if (tab === 'gastos') fab.classList.remove('hidden');
-else fab.classList.add('hidden');
-};
-window.openExpenseModal = () => {
-document.getElementById('expenseModal').classList.remove('hidden');
-document.getElementById('expenseModal').classList.add('flex');
-setTimeout(() => document.getElementById('expAmount').focus(), 100);
-};
-window.closeExpenseModal = () => {
-document.getElementById('expenseModal').classList.add('hidden');
-document.getElementById('expenseModal').classList.remove('flex');
-};
-function renderCategoryChips() {
-const container = document.getElementById('categoryChips');
-container.innerHTML = CATEGORIES.map(cat => {
-const active = selectedCategory === cat;
-return ⁠<button onclick="selectCategory('${cat}')" class="whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${ active ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-md shadow-emerald-500/20' : 'bg-slate-900 text-slate-300 border-slate-800' }">${cat === 'Todas' ? 'Todas' : (CAT_ICONS[cat] || '') + ' ' + cat}</button>⁠;
-}).join('');
-}
-window.selectCategory = (cat) => {
-selectedCategory = cat;
-renderCategoryChips();
-renderExpenses();
-};
-renderCategoryChips();
-document.getElementById('monthFilter').addEventListener('change', renderExpenses);
-const formatARS = (num) => '$ ' + Number(num || 0).toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
-window.saveExpense = async (e) => {
-e.preventDefault();
-const amount = parseFloat(document.getElementById('expAmount').value);
-const title = document.getElementById('expTitle').value.trim();
-const category = document.getElementById('expCategory').value;
-const date = document.getElementById('expDate').value;
-if (!amount || !title) return;
-const btn = document.getElementById('btnSaveExpense');
-btn.disabled = true;
-btn.textContent = 'Guardando...';
-try {
-await addDoc(collection(db, 'gastos'), {
-amount,
-title,
-category,
-date,
-paidBy: activeUser,
-createdAt: serverTimestamp()
-});
-document.getElementById('expAmount').value = '';
-document.getElementById('expTitle').value = '';
-closeExpenseModal();
-} catch (err) {
-alert('Error al guardar: ' + err.message);
-} finally {
-btn.disabled = false;
-btn.textContent = 'Guardar Gasto';
-}
-};
-window.deleteDocItem = async (col, id) => {
-if (!confirm('¿Eliminar este registro?')) return;
-await deleteDoc(doc(db, col, id));
-};
-function renderExpenses() {
-const selectedMonth = document.getElementById('monthFilter').value;
-const monthItems = allExpenses.filter(item => (item.date || '').startsWith(selectedMonth));
-const total = monthItems.reduce((acc, i) => acc + Number(i.amount || 0), 0);
-const daniSum = monthItems.filter(i => i.paidBy === 'Dani').reduce((acc, i) => acc + Number(i.amount || 0), 0);
-const gabiSum = monthItems.filter(i => i.paidBy === 'Gabi').reduce((acc, i) => acc + Number(i.amount || 0), 0);
-document.getElementById('totalMonthAmount').textContent = formatARS(total);
-document.getElementById('expenseCountBadge').textContent = ⁠${monthItems.length} ${monthItems.length === 1 ? 'gasto' : 'gastos'}⁠;
-document.getElementById('daniTotal').textContent = formatARS(daniSum);
-document.getElementById('gabiTotal').textContent = formatARS(gabiSum);
-document.getElementById('daniPercent').textContent = total > 0 ? Math.round((daniSum / total) * 100) + '%' : '0%';
-document.getElementById('gabiPercent').textContent = total > 0 ? Math.round((gabiSum / total) * 100) + '%' : '0%';
-const filtered = selectedCategory === 'Todas'
-? monthItems
-: monthItems.filter(i => i.category === selectedCategory);
-const listEl = document.getElementById('expensesList');
-if (filtered.length === 0) {
-listEl.innerHTML = ⁠<div class="text-center py-10 bg-slate-900/40 rounded-2xl border border-dashed border-slate-800"> <p class="text-sm font-semibold text-slate-400">Sin gastos cargados en este filtro</p> <p class="text-xs text-slate-500 mt-1">Tocá el botón + verde para agregar uno</p> </div>⁠;
-return;
-}
-listEl.innerHTML = filtered.map(item => {
-const isDani = item.paidBy === 'Dani';
-const badgeClass = isDani
-? 'bg-pink-500/15 text-pink-300 border-pink-500/25'
-: 'bg-sky-500/15 text-sky-300 border-sky-500/25';
-const dateFormatted = item.date ? item.date.split('-').reverse().slice(0, 2).join('/') : '';
-return ⁠<div class="card-item rounded-2xl p-3.5 flex items-center justify-between gap-3"> <div class="flex items-center gap-3 min-w-0"> <div class="w-10 h-10 rounded-xl bg-slate-800/90 flex items-center justify-center text-lg shrink-0"> ${CAT_ICONS[item.category] || '📦'} </div> <div class="min-w-0"> <p class="text-sm font-bold text-white truncate">${escapeHtml(item.title)}</p> <div class="flex items-center gap-2 mt-1"> <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border ${badgeClass}">${item.paidBy}</span> <span class="text-[11px] text-slate-400 truncate">${item.category}</span> <span class="text-[11px] text-slate-500">• ${dateFormatted}</span> </div> </div> </div> <div class="flex items-center gap-2 shrink-0"> <span class="text-sm font-extrabold text-emerald-400">${formatARS(item.amount)}</span> <button onclick="deleteDocItem('gastos', '${item.id}')" class="p-1.5 text-slate-600 hover:text-rose-400 transition-colors"> <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg> </button> </div> </div>⁠;
-}).join('');
-}
-window.addTaskItem = async (e, type) => {
-e.preventDefault();
-const input = document.getElementById(type === 'tarea' ? 'newTaskInput' : 'newShopInput');
-const text = input.value.trim();
-if (!text) return;
-input.value = '';
-await addDoc(collection(db, 'items'), {
-text,
-type,
-done: false,
-addedBy: activeUser,
-createdAt: serverTimestamp()
-});
-};
-window.toggleItemDone = async (id, currentDone) => {
-await updateDoc(doc(db, 'items', id), { done: !currentDone });
-};
-window.clearCompleted = async (type) => {
-const toDelete = allItems.filter(i => i.type === type && i.done);
-for (const item of toDelete) {
-await deleteDoc(doc(db, 'items', item.id));
-}
-};
-function renderItems() {
-const tareas = allItems.filter(i => i.type === 'tarea');
-const compras = allItems.filter(i => i.type === 'compra');
-const pendingTareas = tareas.filter(t => !t.done).length;
-document.getElementById('tasksCounter').textContent = ⁠${pendingTareas} ${pendingTareas === 1 ? 'pendiente' : 'pendientes'}⁠;
-renderChecklist('tasksList', tareas, 'No hay tareas pendientes');
-renderChecklist('shoppingList', compras, 'La lista de compras está vacía');
-}
-function renderChecklist(containerId, items, emptyText) {
-const el = document.getElementById(containerId);
-if (items.length === 0) {
-el.innerHTML = ⁠<div class="text-center py-8 bg-slate-900/40 rounded-2xl border border-dashed border-slate-800"> <p class="text-xs font-semibold text-slate-400">${emptyText}</p> </div>⁠;
-return;
-}
-const sorted = [...items].sort((a, b) => Number(a.done) - Number(b.done));
-el.innerHTML = sorted.map(item => ⁠<div class="card-item rounded-xl px-3.5 py-3 flex items-center justify-between gap-3 ${item.done ? 'opacity-50' : ''}"> <button onclick="toggleItemDone('${item.id}', ${item.done})" class="flex items-center gap-3 flex-1 text-left min-w-0"> <div class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${ item.done ? 'bg-emerald-500 border-emerald-500 text-slate-950' : 'border-slate-600' }"> ${item.done ? '✓' : ''} </div> <div class="min-w-0"> <p class="text-sm font-semibold ${item.done ? 'line-through text-slate-400' : 'text-white'} truncate">${escapeHtml(item.text)}</p> <span class="text-[10px] text-slate-500">Agregado por ${item.addedBy || 'Hogar'}</span> </div> </button> <button onclick="deleteDocItem('items', '${item.id}')" class="text-slate-600 hover:text-rose-400 p-1">✕</button> </div>⁠).join('');
-}
-window.addEventItem = async (e) => {
-e.preventDefault();
-const title = document.getElementById('newEventTitle').value.trim();
-const date = document.getElementById('newEventDate').value;
-if (!title || !date) return;
-document.getElementById('newEventTitle').value = '';
-await addDoc(collection(db, 'eventos'), {
-title,
-date,
-addedBy: activeUser,
-createdAt: serverTimestamp()
-});
-};
-function renderEvents() {
-const el = document.getElementById('eventsList');
-if (allEvents.length === 0) {
-el.innerHTML = ⁠<div class="text-center py-8 bg-slate-900/40 rounded-2xl border border-dashed border-slate-800"> <p class="text-xs font-semibold text-slate-400">Sin fechas agendadas</p> </div>⁠;
-return;
-}
-const sorted = [...allEvents].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-el.innerHTML = sorted.map(ev => {
-const [y, m, d] = (ev.date || '').split('-');
-const isPast = ev.date < todayStr;
-return ⁠<div class="card-item rounded-2xl p-3.5 flex items-center justify-between gap-3 ${isPast ? 'opacity-55' : ''}"> <div class="flex items-center gap-3 min-w-0"> <div class="w-11 h-11 rounded-xl bg-teal-500/15 border border-teal-500/25 flex flex-col items-center justify-center shrink-0"> <span class="text-sm font-extrabold text-teal-300 leading-none">${d || '--'}</span> <span class="text-[9px] font-bold uppercase text-teal-400/80 mt-0.5">${getMonthName(m)}</span> </div> <div class="min-w-0"> <p class="text-sm font-bold text-white truncate">${escapeHtml(ev.title)}</p> <p class="text-[11px] text-slate-400 mt-0.5">${isPast ? 'Fecha pasada' : 'Próximo'} • Por ${ev.addedBy || 'Hogar'}</p> </div> </div> <button onclick="deleteDocItem('eventos', '${ev.id}')" class="text-slate-600 hover:text-rose-400 p-1.5">✕</button> </div>⁠;
-}).join('');
-}
-function getMonthName(m) {
-const names = ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
-return names[parseInt(m, 10) - 1] || '';
-}
-function escapeHtml(str) {
-return String(str).replace(/[&<>"']/g, s => ({ '&':'&','<':'<','>':'>','"':'"',"'":''' }[s]));
-}
-function setConnectedStatus() {
-const dot = document.getElementById('syncDot');
-const txt = document.getElementById('syncText');
-dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-txt.textContent = 'Sincronizado en vivo';
-}
-onSnapshot(query(collection(db, 'gastos'), orderBy('date', 'desc')), (snap) => {
-setConnectedStatus();
-allExpenses = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-renderExpenses();
-});
-onSnapshot(query(collection(db, 'items'), orderBy('createdAt', 'desc')), (snap) => {
-setConnectedStatus();
-allItems = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-renderItems();
-});
-onSnapshot(query(collection(db, 'eventos'), orderBy('date', 'asc')), (snap) => {
-setConnectedStatus();
-allEvents = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-renderEvents();
-});
-</script>
+<body>
+
+  <div id="profile-screen">
+    <div class="logo-wrapper">
+      <svg viewBox="0 0 420 265" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="nhGrad" x1="15%" y1="85%" x2="85%" y2="15%">
+            <stop offset="0%" stop-color="#3A3F9E"/>
+            <stop offset="38%" stop-color="#8E246E"/>
+            <stop offset="72%" stop-color="#EE6C37"/>
+            <stop offset="100%" stop-color="#FBB03B"/>
+          </linearGradient>
+        </defs>
+        <path d="M138 92 L210 36 L252 69 L252 46 L267 46 L267 80 L282 92 C288 97 284 106 276 106 L270 106 L270 164 C270 171 264 176 257 176 L163 176 C156 176 150 171 150 164 L150 106 L144 106 C136 106 132 97 138 92 Z"
+              fill="none" stroke="url(#nhGrad)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="182" cy="83" r="8" fill="#EE6C37"/>
+        <circle cx="238" cy="83" r="8" fill="#B2256E"/>
+        <circle cx="210" cy="107" r="6" fill="#F69336"/>
+        <text x="166" y="131" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="38" fill="#EE6C37">D</text>
+        <text x="223" y="131" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="38" fill="#B2256E">G</text>
+        <text x="199" y="146" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="28" fill="#FBB03B">C</text>
+        <path d="M162 174 L167 159 L181 164 L176 175 M175 161 L182 149" fill="none" stroke="#4D368E" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="238" cy="159" r="11" fill="none" stroke="#C8286B" stroke-width="3"/>
+        <text x="234" y="164" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="14" fill="#C8286B">$</text>
+        <text x="210" y="216" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="38" fill="#22173B" letter-spacing="-0.5">nuestro hogar</text>
+        <text x="210" y="242" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="600" font-size="14.5" fill="#4B445C">Tareas, Gastos &amp; Gestiones Familiares</text>
+      </svg>
+    </div>
+
+    <div class="profile-prompt">¿Quién ingresa hoy?</div>
+
+    <div class="profiles-grid">
+      <button class="profile-card dani" onclick="selectProfile('Dani')">
+        <div class="avatar-circle avatar-dani">D</div>
+        <span class="profile-name">Dani</span>
+      </button>
+      <button class="profile-card gabi" onclick="selectProfile('Gabi')">
+        <div class="avatar-circle avatar-gabi">G</div>
+        <span class="profile-name">Gabi</span>
+      </button>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <div class="header-left">
+      <svg width="30" height="30" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="miniGrad" x1="15%" y1="85%" x2="85%" y2="15%">
+            <stop offset="0%" stop-color="#3A3F9E"/>
+            <stop offset="50%" stop-color="#C8286B"/>
+            <stop offset="100%" stop-color="#FBB03B"/>
+          </linearGradient>
+        </defs>
+        <path d="M16 48 L50 18 L84 48 L76 48 L76 82 L24 82 L24 48 Z" fill="none" stroke="url(#miniGrad)" stroke-width="8" stroke-linejoin="round"/>
+      </svg>
+      <span class="header-title">Nuestro Hogar</span>
+    </div>
+
+    <button class="user-pill" onclick="openProfileSelector()" title="Cambiar usuario">
+      <span class="user-dot" id="header-user-dot"></span>
+      <span id="header-user-name">Gabi</span>
+      <span style="font-size:11px; opacity:0.6;">▾</span>
+    </button>
+  </header>
+
+  <main class="container">
+
+    <section id="tab-inicio" class="tab-view active">
+      <div class="welcome-banner">
+        <h2 id="welcome-greeting">¡Hola!</h2>
+        <p id="welcome-date">Resumen del día en casa</p>
+      </div>
+
+      <div class="home-summary-grid">
+        <div class="mini-stat" onclick="switchTab('gastos')">
+          <div class="mini-stat-label">Gastos del mes</div>
+          <div class="mini-stat-value" id="home-month-total">$ 0</div>
+        </div>
+        <div class="mini-stat" onclick="switchTab('compras')">
+          <div class="mini-stat-label">Compras pendientes</div>
+          <div class="mini-stat-value" id="home-compras-count">0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-heading">
+          <span>📅 Para hoy y próximos días</span>
+          <button class="btn-sm" onclick="switchTab('eventos')">Ver todos</button>
+        </div>
+        <div id="home-events-list" class="item-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-heading">
+          <span>✅ Tareas pendientes</span>
+          <button class="btn-sm" onclick="switchTab('tareas')">Ir a tareas</button>
+        </div>
+        <div id="home-tasks-list" class="item-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-heading">
+          <span>🛒 Falta comprar</span>
+          <button class="btn-sm" onclick="switchTab('compras')">Ir a compras</button>
+        </div>
+        <div id="home-compras-list" class="item-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-compras" class="tab-view">
+      <div class="card">
+        <div class="section-heading"><span>🛒 Lista de Compras</span></div>
+        <form class="quick-form" onsubmit="addCompra(event)">
+          <input type="text" id="input-compra" class="input-field" placeholder="Agregar nueva compra" required />
+          <button type="submit" class="btn-primary gradient">Agregar</button>
+        </form>
+      </div>
+
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-compras" placeholder="Buscar en compras o historial..." oninput="renderAll()" />
+      </div>
+
+      <div class="card">
+        <div class="section-heading"><span>Pendientes</span></div>
+        <div id="compras-active-list" class="item-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-heading">
+          <span>Comprado / Historial</span>
+          <button class="btn-sm danger" onclick="clearCompletedCompras()">Limpiar historial</button>
+        </div>
+        <div id="compras-done-list" class="item-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-tareas" class="tab-view">
+      <div class="card">
+        <div class="section-heading"><span>✅ Tareas del Hogar</span></div>
+        <form class="quick-form" onsubmit="addTarea(event)">
+          <input type="text" id="input-tarea" class="input-field" placeholder="Nueva tarea" required />
+          <button type="submit" class="btn-primary gradient">Agregar</button>
+        </form>
+      </div>
+
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-tareas" placeholder="Buscar tarea..." oninput="renderAll()" />
+      </div>
+
+      <div class="card">
+        <div class="section-heading"><span>Por hacer</span></div>
+        <div id="tareas-active-list" class="item-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-heading">
+          <span>Completadas</span>
+          <button class="btn-sm danger" onclick="clearCompletedTareas()">Limpiar completadas</button>
+        </div>
+        <div id="tareas-done-list" class="item-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-eventos" class="tab-view">
+      <div class="card">
+        <div class="section-heading"><span>📅 Fechas y Eventos</span></div>
+        <form class="quick-form column" onsubmit="addEvento(event)">
+          <input type="text" id="input-evento" class="input-field" placeholder="Nuevo evento" required />
+          <div class="form-row">
+            <input type="date" id="input-evento-fecha" class="input-field" required />
+            <button type="submit" class="btn-primary gradient">Agendar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-eventos" placeholder="Buscar evento próximo o pasado..." oninput="renderAll()" />
+      </div>
+
+      <div class="card">
+        <div class="section-heading"><span>Próximos</span></div>
+        <div id="eventos-upcoming-list" class="item-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-heading"><span>Eventos pasados</span></div>
+        <div id="eventos-past-list" class="item-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-gastos" class="tab-view">
+      <div class="card">
+        <div class="section-heading"><span>💸 Nuevo Gasto</span></div>
+        <form class="quick-form column" onsubmit="addGasto(event)">
+          <div class="form-row">
+            <input type="number" id="input-gasto-monto" class="input-field" placeholder="Monto ($)" min="1" step="any" required />
+            <select id="input-gasto-cat" class="input-field">
+              <option value="Súper y Almacén">Súper y Almacén</option>
+              <option value="Casa y Servicios">Casa y Servicios</option>
+              <option value="Salidas y Comida">Salidas y Comida</option>
+              <option value="Mascotas">Mascotas</option>
+              <option value="Vehículos">Vehículos</option>
+              <option value="Otros">Otros</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <input type="text" id="input-gasto-desc" class="input-field" placeholder="Descripción del gasto" required />
+            <button type="submit" class="btn-primary gradient">Guardar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="section-heading">
+          <span>📊 Aporte del mes</span>
+          <span id="gastos-month-badge" style="font-size:13px; color:var(--brand-magenta);"></span>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="donutChart"></canvas>
+        </div>
+        <div class="split-legend">
+          <div class="legend-box">
+            <span style="color:#D95B18; font-weight:700; font-size:13px;">🟠 Dani (<span id="dani-pct">0%</span>)</span>
+            <strong id="dani-total">$ 0</strong>
+          </div>
+          <div class="legend-box">
+            <span style="color:#6B21A8; font-weight:700; font-size:13px;">🟣 Gabi (<span id="gabi-pct">0%</span>)</span>
+            <strong id="gabi-total">$ 0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-heading"><span>📈 Días de mayor gasto</span></div>
+        <div id="stats-weekdays"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-heading"><span>🗓️ Comparativa mes a mes</span></div>
+        <div id="stats-months"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-heading"><span>🏆 Top 5 gastos más grandes</span></div>
+        <div id="stats-top-gastos" class="item-list"></div>
+      </div>
+
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-gastos" placeholder="Buscar gasto por nombre o categoría..." oninput="renderAll()" />
+      </div>
+
+      <div class="card">
+        <div class="section-heading"><span>Historial de gastos</span></div>
+        <div id="gastos-list" class="item-list"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-inicio" onclick="switchTab('inicio')">
+      <span class="nav-icon">🏠</span>
+      <span>Inicio</span>
+    </button>
+    <button class="nav-btn" id="nav-compras" onclick="switchTab('compras')">
+      <span class="nav-badge" id="badge-compras">0</span>
+      <span class="nav-icon">🛒</span>
+      <span>Compras</span>
+    </button>
+    <button class="nav-btn" id="nav-tareas" onclick="switchTab('tareas')">
+      <span class="nav-badge" id="badge-tareas">0</span>
+      <span class="nav-icon">✅</span>
+      <span>Tareas</span>
+    </button>
+    <button class="nav-btn" id="nav-eventos" onclick="switchTab('eventos')">
+      <span class="nav-badge" id="badge-eventos">0</span>
+      <span class="nav-icon">📅</span>
+      <span>Eventos</span>
+    </button>
+    <button class="nav-btn" id="nav-gastos" onclick="switchTab('gastos')">
+      <span class="nav-badge" id="badge-gastos">0</span>
+      <span class="nav-icon">💸</span>
+      <span>Gastos</span>
+    </button>
+  </nav>
+
+  <div class="modal-backdrop" id="edit-modal">
+    <div class="modal-card">
+      <h3 id="modal-title">Editar registro</h3>
+      <div id="modal-body" class="quick-form column"></div>
+      <div class="modal-actions">
+        <button class="btn-sm" onclick="closeModal()">Cancelar</button>
+        <button class="btn-primary gradient" id="modal-save-btn">Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, updateDoc, deleteDoc, doc,
+      onSnapshot, query, orderBy, writeBatch
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA6k8BQIrnbJNv03ahNc-KDOFc8uNQwB6o",
+      authDomain: "nuestro-hogar-20885.firebaseapp.com",
+      projectId: "nuestro-hogar-20885",
+      storageBucket: "nuestro-hogar-20885.firebasestorage.app",
+      messagingSenderId: "814775929097",
+      appId: "1:814775929097:web:1e4c55ae033b8a705f2bd8",
+      measurementId: "G-BRL66F7ESC"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let currentUser = localStorage.getItem('nh_user') || null;
+    let activeTab = 'inicio';
+    let state = {
+      compras: [],
+      tareas: [],
+      eventos: [],
+      gastos: []
+    };
+    let donutInstance = null;
+
+    const formatMoney = (val) => {
+      const num = Number(val) || 0;
+      return '$ ' + num.toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    };
+
+    const formatDateShort = (isoDate) => {
+      if (!isoDate) return '';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}/${parts[1]}`;
+    };
+
+    const getTodayISO = () => {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    };
+
+    window.selectProfile = (user) => {
+      currentUser = user;
+      localStorage.setItem('nh_user', user);
+      updateUserUI();
+      document.getElementById('profile-screen').classList.add('hidden');
+      updateBadges();
+      renderAll();
+    };
+
+    window.openProfileSelector = () => {
+      document.getElementById('profile-screen').classList.remove('hidden');
+    };
+
+    function updateUserUI() {
+      if (!currentUser) return;
+      document.getElementById('header-user-name').textContent = currentUser;
+      document.getElementById('header-user-dot').style.background =
+        currentUser === 'Dani' ? '#F37335' : '#C8286B';
+      document.getElementById('welcome-greeting').textContent = `¡Hola, ${currentUser}!`;
+      const options = { weekday: 'long', day: 'numeric', month: 'long' };
+      const dateStr = new Date().toLocaleDateString('es-AR', options);
+      document.getElementById('welcome-date').textContent =
+        dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+    }
+
+    if (currentUser) {
+      updateUserUI();
+      document.getElementById('profile-screen').classList.add('hidden');
+    }
+
+    window.switchTab = (tabName) => {
+      activeTab = tabName;
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+
+      document.getElementById(`tab-${tabName}`).classList.add('active');
+      document.getElementById(`nav-${tabName}`).classList.add('active');
+
+      if (['compras', 'tareas', 'eventos', 'gastos'].includes(tabName)) {
+        markSectionSeen(tabName);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderAll();
+    };
+
+    function getSeenIds(section) {
+      try {
+        return JSON.parse(localStorage.getItem(`nh_seen_${section}_${currentUser}`) || '[]');
+      } catch { return []; }
+    }
+
+    function markSectionSeen(section) {
+      if (!currentUser) return;
+      const ids = state[section].map(item => item.id);
+      localStorage.setItem(`nh_seen_${section}_${currentUser}`, JSON.stringify(ids));
+      updateBadges();
+    }
+
+    function updateBadges() {
+      if (!currentUser) return;
+      ['compras', 'tareas', 'eventos', 'gastos'].forEach(sec => {
+        const badge = document.getElementById(`badge-${sec}`);
+        if (activeTab === sec) {
+          markSectionSeen(sec);
+          badge.classList.remove('show');
+          return;
+        }
+        const seen = new Set(getSeenIds(sec));
+        const unseenCount = state[sec].filter(item =>
+          !seen.has(item.id) && item.author && item.author !== currentUser
+        ).length;
+
+        if (unseenCount > 0) {
+          badge.textContent = unseenCount;
+          badge.classList.add('show');
+        } else {
+          badge.classList.remove('show');
+        }
+      });
+    }
+
+    function initListeners() {
+      onSnapshot(query(collection(db, 'compras'), orderBy('createdAt', 'desc')), snap => {
+        state.compras = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        updateBadges();
+        renderAll();
+      });
+
+      onSnapshot(query(collection(db, 'tareas'), orderBy('createdAt', 'desc')), snap => {
+        state.tareas = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        updateBadges();
+        renderAll();
+      });
+
+      onSnapshot(query(collection(db, 'eventos'), orderBy('date', 'asc')), snap => {
+        state.eventos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        updateBadges();
+        renderAll();
+      });
+
+      onSnapshot(query(collection(db, 'gastos'), orderBy('createdAt', 'desc')), snap => {
+        state.gastos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        updateBadges();
+        renderAll();
+      });
+    }
+
+    window.addCompra = async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('input-compra');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      await addDoc(collection(db, 'compras'), {
+        text,
+        done: false,
+        author: currentUser,
+        createdAt: Date.now()
+      });
+    };
+
+    window.toggleCompra = async (id, currentDone) => {
+      await updateDoc(doc(db, 'compras', id), { done: !currentDone });
+    };
+
+    window.repeatCompra = async (text) => {
+      await addDoc(collection(db, 'compras'), {
+        text,
+        done: false,
+        author: currentUser,
+        createdAt: Date.now()
+      });
+    };
+
+    window.clearCompletedCompras = async () => {
+      const doneItems = state.compras.filter(c => c.done);
+      if (!doneItems.length || !confirm('¿Borrar todas las compras ya tachadas del historial?')) return;
+      const batch = writeBatch(db);
+      doneItems.forEach(item => batch.delete(doc(db, 'compras', item.id)));
+      await batch.commit();
+    };
+
+    window.addTarea = async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('input-tarea');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      await addDoc(collection(db, 'tareas'), {
+        text,
+        done: false,
+        author: currentUser,
+        createdAt: Date.now()
+      });
+    };
+
+    window.toggleTarea = async (id, currentDone) => {
+      await updateDoc(doc(db, 'tareas', id), { done: !currentDone });
+    };
+
+    window.clearCompletedTareas = async () => {
+      const doneItems = state.tareas.filter(t => t.done);
+      if (!doneItems.length || !confirm('¿Limpiar las tareas ya completadas?')) return;
+      const batch = writeBatch(db);
+      doneItems.forEach(item => batch.delete(doc(db, 'tareas', item.id)));
+      await batch.commit();
+    };
+
+    window.addEvento = async (e) => {
+      e.preventDefault();
+      const titleInput = document.getElementById('input-evento');
+      const dateInput = document.getElementById('input-evento-fecha');
+      const title = titleInput.value.trim();
+      const date = dateInput.value;
+      if (!title || !date) return;
+      titleInput.value = '';
+      dateInput.value = '';
+      await addDoc(collection(db, 'eventos'), {
+        title,
+        date,
+        author: currentUser,
+        createdAt: Date.now()
+      });
+    };
+
+    window.addGasto = async (e) => {
+      e.preventDefault();
+      const amountEl = document.getElementById('input-gasto-monto');
+      const catEl = document.getElementById('input-gasto-cat');
+      const descEl = document.getElementById('input-gasto-desc');
+      const amount = parseFloat(amountEl.value);
+      const desc = descEl.value.trim();
+      if (!amount || amount <= 0 || !desc) return;
+
+      amountEl.value = '';
+      descEl.value = '';
+      await addDoc(collection(db, 'gastos'), {
+        amount,
+        category: catEl.value,
+        desc,
+        author: currentUser,
+        dateISO: getTodayISO(),
+        createdAt: Date.now()
+      });
+    };
+
+    window.repeatGasto = async (desc, amount, category) => {
+      if (!confirm(`¿Volver a cargar "${desc}" por ${formatMoney(amount)}?`)) return;
+      await addDoc(collection(db, 'gastos'), {
+        amount: Number(amount),
+        category,
+        desc,
+        author: currentUser,
+        dateISO: getTodayISO(),
+        createdAt: Date.now()
+      });
+    };
+
+    window.deleteItem = async (col, id) => {
+      if (!confirm('¿Seguro que querés eliminar este elemento?')) return;
+      await deleteDoc(doc(db, col, id));
+    };
+
+    window.openEditModal = (col, id) => {
+      const item = state[col].find(x => x.id === id);
+      if (!item) return;
+
+      const modal = document.getElementById('edit-modal');
+      const body = document.getElementById('modal-body');
+      const saveBtn = document.getElementById('modal-save-btn');
+
+      if (col === 'compras' || col === 'tareas') {
+        body.innerHTML = `<input type="text" id="edit-text" class="input-field" value="${escapeHtml(item.text)}" />`;
+        saveBtn.onclick = async () => {
+          const val = document.getElementById('edit-text').value.trim();
+          if (val) await updateDoc(doc(db, col, id), { text: val });
+          closeModal();
+        };
+      } else if (col === 'eventos') {
+        body.innerHTML = `
+          <input type="text" id="edit-ev-title" class="input-field" value="${escapeHtml(item.title)}" />
+          <input type="date" id="edit-ev-date" class="input-field" value="${item.date}" />
+        `;
+        saveBtn.onclick = async () => {
+          const title = document.getElementById('edit-ev-title').value.trim();
+          const date = document.getElementById('edit-ev-date').value;
+          if (title && date) await updateDoc(doc(db, 'eventos', id), { title, date });
+          closeModal();
+        };
+      } else if (col === 'gastos') {
+        body.innerHTML = `
+          <input type="number" id="edit-g-amount" class="input-field" value="${item.amount}" />
+          <input type="text" id="edit-g-desc" class="input-field" value="${escapeHtml(item.desc)}" />
+          <input type="date" id="edit-g-date" class="input-field" value="${item.dateISO || getTodayISO()}" />
+        `;
+        saveBtn.onclick = async () => {
+          const amount = parseFloat(document.getElementById('edit-g-amount').value);
+          const desc = document.getElementById('edit-g-desc').value.trim();
+          const dateISO = document.getElementById('edit-g-date').value;
+          if (amount > 0 && desc) {
+            await updateDoc(doc(db, 'gastos', id), { amount, desc, dateISO });
+          }
+          closeModal();
+        };
+      }
+
+      modal.classList.add('open');
+    };
+
+    window.closeModal = () => {
+      document.getElementById('edit-modal').classList.remove('open');
+    };
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    window.renderAll = () => {
+      const today = getTodayISO();
+      const currentMonthPrefix = today.slice(0, 7);
+
+      const qComp = (document.getElementById('search-compras')?.value || '').toLowerCase();
+      const filteredCompras = state.compras.filter(c => c.text.toLowerCase().includes(qComp));
+      const activeCompras = filteredCompras.filter(c => !c.done);
+      const doneCompras = filteredCompras.filter(c => c.done);
+
+      document.getElementById('compras-active-list').innerHTML = activeCompras.length
+        ? activeCompras.map(c => `
+          <div class="list-item">
+            <div class="item-left">
+              <div class="check-circle" onclick="toggleCompra('${c.id}', false)">✓</div>
+              <div class="item-info">
+                <div class="item-title">${escapeHtml(c.text)}</div>
+                <div class="item-meta"><span class="author-tag ${c.author}">${c.author}</span></div>
+              </div>
+            </div>
+            <div class="item-actions">
+              <button class="btn-sm" onclick="openEditModal('compras','${c.id}')">✏️</button>
+              <button class="btn-sm danger" onclick="deleteItem('compras','${c.id}')">🗑️</button>
+            </div>
+          </div>
+        `).join('')
+        : '<div class="empty-state">No hay compras pendientes</div>';
+
+      document.getElementById('compras-done-list').innerHTML = doneCompras.length
+        ? doneCompras.map(c => `
+          <div class="list-item">
+            <div class="item-left">
+              <div class="check-circle checked" onclick="toggleCompra('${c.id}', true)">✓</div>
+              <div class="item-info">
+                <div class="item-title done">${escapeHtml(c.text)}</div>
+              </div>
+            </div>
+            <div class="item-actions">
+              <button class="btn-sm repeat" onclick="repeatCompra('${escapeHtml(c.text).replace(/'/g, "\'")}')">↻ Repetir</button>
+              <button class="btn-sm danger" onclick="deleteItem('compras','${c.id}')">🗑️</button>
+            </div>
+          </div>
+        `).join('')
+        : '<div class="empty-state">Sin historial de compras</div>';
+
+      const qTar = (document.getElementById('search-tareas')?.value || '').toLowerCase();
+      const filteredTareas = state.tareas.filter(t => t.text.toLowerCase().includes(qTar));
+      const activeTareas = filteredTareas.filter(t => !t.done);
+      const doneTareas = filteredTareas.filter(t => t.done);
+
+      document.getElementById('tareas-active-list').innerHTML = activeTareas.length
+        ? activeTareas.map(t => `
+          <div class="list-item">
+            <div class="item-left">
+              <div class="check-circle" onclick="toggleTarea('${t.id}', false)">✓</div>
+              <div class="item-info">
+                <div class="item-title">${escapeHtml(t.text)}</div>
+                <div class="item-meta"><span class="author-tag ${t.author}">${t.author}</span></div>
+              </div>
+            </div>
+            <div class="item-actions">
+              <button class="btn-sm" onclick="openEditModal('tareas','${t.id}')">✏️</button>
+              <button class="btn-sm danger" onclick="deleteItem('tareas','${t.id}')">🗑️</button>
+            </div>
+          </div>
+        `).join('')
+        : '<div class="empty-state">¡Todo al día! No hay tareas pendientes</div>';
+
+      document.getElementById('tareas-done-list').innerHTML = doneTareas.length
+        ? doneTareas.map(t => `
+          <div class="list-item">
+            <div class="item-left">
+              <div class="check-circle checked" onclick="toggleTarea('${t.id}', true)">✓</div>
+              <div class="item-info">
+                <div class="item-title done">${escapeHtml(t.text)}</div>
+              </div>
+            </div>
+            <div class="item-actions">
+              <button class="btn-sm danger" onclick="deleteItem('tareas','${t.id}')">🗑️</button>
+            </div>
+          </div>
+        `).join('')
+        : '<div class="empty-state">Sin tareas completadas</div>';
+
+      const qEv = (document.getElementById('search-eventos')?.value || '').toLowerCase();
+      const filteredEv = state.eventos.filter(ev =>
+        ev.title.toLowerCase().includes(qEv) || formatDateShort(ev.date).includes(qEv)
+      );
+      const upcomingEv = filteredEv.filter(ev => ev.date >= today);
+      const pastEv = filteredEv.filter(ev => ev.date < today).reverse();
+
+      document.getElementById('eventos-upcoming-list').innerHTML = upcomingEv.length
+        ? upcomingEv.map(ev => {
+          const isToday = ev.date === today;
+          return `
+            <div class="list-item ${isToday ? 'today-highlight' : ''}">
+              <div class="item-info">
+                <div class="item-title">${escapeHtml(ev.title)}</div>
+                <div class="item-meta">
+                  ${isToday ? '<span class="today-pill">HOY</span>' : ''}
+                  <strong>📅 ${formatDateShort(ev.date)}</strong>
+                  <span class="author-tag ${ev.author}">${ev.author}</span>
+                </div>
+              </div>
+              <div class="item-actions">
+                <button class="btn-sm" onclick="openEditModal('eventos','${ev.id}')">✏️</button>
+                <button class="btn-sm danger" onclick="deleteItem('eventos','${ev.id}')">🗑️</button>
+              </div>
+            </div>
+          `;
+        }).join('')
+        : '<div class="empty-state">No hay eventos próximos agendados</div>';
+
+      document.getElementById('eventos-past-list').innerHTML = pastEv.length
+        ? pastEv.map(ev => `
+          <div class="list-item">
+            <div class="item-info">
+              <div class="item-title done">${escapeHtml(ev.title)}</div>
+              <div class="item-meta"><span>📅 ${formatDateShort(ev.date)}</span></div>
+            </div>
+            <div class="item-actions">
+              <button class="btn-sm danger" onclick="deleteItem('eventos','${ev.id}')">🗑️</button>
+            </div>
+          </div>
+        `).join('')
+        : '<div class="empty-state">Sin eventos pasados</div>';
+
+      const monthGastos = state.gastos.filter(g => (g.dateISO || '').startsWith(currentMonthPrefix));
+      const daniSum = monthGastos.filter(g => g.author === 'Dani').reduce((acc, g) => acc + Number(g.amount), 0);
+      const gabiSum = monthGastos.filter(g => g.author === 'Gabi').reduce((acc, g) => acc + Number(g.amount), 0);
+      const monthTotal = daniSum + gabiSum;
+
+      document.getElementById('gastos-month-badge').textContent = `Total: ${formatMoney(monthTotal)}`;
+      document.getElementById('dani-total').textContent = formatMoney(daniSum);
+      document.getElementById('gabi-total').textContent = formatMoney(gabiSum);
+      document.getElementById('dani-pct').textContent = monthTotal ? Math.round((daniSum / monthTotal) * 100) + '%' : '0%';
+      document.getElementById('gabi-pct').textContent = monthTotal ? Math.round((gabiSum / monthTotal) * 100) + '%' : '0%';
+
+      updateDonutChart(daniSum, gabiSum);
+      renderGastosStats(monthGastos);
+
+      const qGas = (document.getElementById('search-gastos')?.value || '').toLowerCase();
+      const filteredGastos = state.gastos.filter(g =>
+        g.desc.toLowerCase().includes(qGas) || (g.category || '').toLowerCase().includes(qGas)
+      );
+
+      document.getElementById('gastos-list').innerHTML = filteredGastos.length
+        ? filteredGastos.map(g => `
+          <div class="list-item">
+            <div class="item-info">
+              <div class="item-title">${escapeHtml(g.desc)} — <strong>${formatMoney(g.amount)}</strong></div>
+              <div class="item-meta">
+                <span class="author-tag ${g.author}">${g.author}</span>
+                <span>${escapeHtml(g.category || '')}</span>
+                <span>• ${formatDateShort(g.dateISO)}</span>
+              </div>
+            </div>
+            <div class="item-actions">
+              <button class="btn-sm repeat" onclick="repeatGasto('${escapeHtml(g.desc).replace(/'/g, "\'")}', ${g.amount}, '${escapeHtml(g.category || 'Otros').replace(/'/g, "\'")}')">↻</button>
+              <button class="btn-sm" onclick="openEditModal('gastos','${g.id}')">✏️</button>
+              <button class="btn-sm danger" onclick="deleteItem('gastos','${g.id}')">🗑️</button>
+            </div>
+          </div>
+        `).join('')
+        : '<div class="empty-state">Todavía no hay gastos cargados</div>';
+
+      document.getElementById('home-month-total').textContent = formatMoney(monthTotal);
+      document.getElementById('home-compras-count').textContent = state.compras.filter(c => !c.done).length;
+
+      const homeEvents = state.eventos.filter(ev => ev.date >= today).slice(0, 3);
+      document.getElementById('home-events-list').innerHTML = homeEvents.length
+        ? homeEvents.map(ev => `
+          <div class="list-item ${ev.date === today ? 'today-highlight' : ''}">
+            <div class="item-info">
+              <div class="item-title">${escapeHtml(ev.title)}</div>
+              <div class="item-meta">
+                ${ev.date === today ? '<span class="today-pill">HOY</span>' : ''}
+                <strong>📅 ${formatDateShort(ev.date)}</strong>
+              </div>
+            </div>
+          </div>
+        `).join('')
+        : '<div class="empty-state">No hay eventos próximos</div>';
+
+      const homeTasks = state.tareas.filter(t => !t.done).slice(0, 4);
+      document.getElementById('home-tasks-list').innerHTML = homeTasks.length
+        ? homeTasks.map(t => `
+          <div class="list-item">
+            <div class="item-left">
+              <div class="check-circle" onclick="toggleTarea('${t.id}', false)">✓</div>
+              <div class="item-title">${escapeHtml(t.text)}</div>
+            </div>
+          </div>
+        `).join('')
+        : '<div class="empty-state">Sin tareas pendientes para hoy</div>';
+
+      const homeCompras = state.compras.filter(c => !c.done).slice(0, 4);
+      document.getElementById('home-compras-list').innerHTML = homeCompras.length
+        ? homeCompras.map(c => `
+          <div class="list-item">
+            <div class="item-left">
+              <div class="check-circle" onclick="toggleCompra('${c.id}', false)">✓</div>
+              <div class="item-title">${escapeHtml(c.text)}</div>
+            </div>
+          </div>
+        `).join('')
+        : '<div class="empty-state">Lista de compras al día</div>';
+    };
+
+    function updateDonutChart(daniVal, gabiVal) {
+      const ctx = document.getElementById('donutChart');
+      if (!ctx) return;
+      const hasData = (daniVal + gabiVal) > 0;
+      const dataValues = hasData ? [daniVal, gabiVal] : [1, 1];
+      const colors = hasData ? ['#F37335', '#7E22CE'] : ['#E6E8F0', '#D1D5DB'];
+
+      if (donutInstance) {
+        donutInstance.data.datasets[0].data = dataValues;
+        donutInstance.data.datasets[0].backgroundColor = colors;
+        donutInstance.update();
+        return;
+      }
+
+      donutInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Dani', 'Gabi'],
+          datasets: [{
+            data: dataValues,
+            backgroundColor: colors,
+            borderWidth: 3,
+            borderColor: '#FFFFFF'
+          }]
+        },
+        options: {
+          cutout: '68%',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              enabled: hasData,
+              callbacks: {
+                label: (c) => ` ${c.label}: ${formatMoney(c.raw)}`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderGastosStats(monthGastos) {
+      const daysNames = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+      const dayTotals = [0, 0, 0, 0, 0, 0, 0];
+      state.gastos.forEach(g => {
+        if (!g.dateISO) return;
+        const [y, m, d] = g.dateISO.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        dayTotals[dt.getDay()] += Number(g.amount);
+      });
+      const maxDay = Math.max(...dayTotals, 1);
+      const sortedDays = daysNames
+        .map((name, idx) => ({ name, val: dayTotals[idx] }))
+        .filter(x => x.val > 0)
+        .sort((a, b) => b.val - a.val);
+
+      document.getElementById('stats-weekdays').innerHTML = sortedDays.length
+        ? sortedDays.map(d => `
+          <div class="bar-stat-row">
+            <div class="bar-stat-header"><span>${d.name}</span><span>${formatMoney(d.val)}</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.round((d.val / maxDay) * 100)}%"></div></div>
+          </div>
+        `).join('')
+        : '<div class="empty-state">Cargá gastos para ver qué días se gasta más</div>';
+
+      const monthMap = {};
+      state.gastos.forEach(g => {
+        if (!g.dateISO) return;
+        const ym = g.dateISO.slice(0, 7);
+        monthMap[ym] = (monthMap[ym] || 0) + Number(g.amount);
+      });
+      const monthEntries = Object.entries(monthMap).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 4);
+      const maxMonth = Math.max(...monthEntries.map(x => x[1]), 1);
+
+      document.getElementById('stats-months').innerHTML = monthEntries.length
+        ? monthEntries.map(([ym, val]) => {
+          const [y, m] = ym.split('-');
+          return `
+            <div class="bar-stat-row">
+              <div class="bar-stat-header"><span>${m}/${y}</span><span>${formatMoney(val)}</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${Math.round((val / maxMonth) * 100)}%"></div></div>
+            </div>
+          `;
+        }).join('')
+        : '<div class="empty-state">Aún no hay historial mensual</div>';
+
+      const top5 = [...monthGastos].sort((a, b) => Number(b.amount) - Number(a.amount)).slice(0, 5);
+      document.getElementById('stats-top-gastos').innerHTML = top5.length
+        ? top5.map((g, i) => `
+          <div class="list-item">
+            <div class="item-info">
+              <div class="item-title">#${i + 1} ${escapeHtml(g.desc)} — <strong>${formatMoney(g.amount)}</strong></div>
+              <div class="item-meta"><span class="author-tag ${g.author}">${g.author}</span> • ${formatDateShort(g.dateISO)}</div>
+            </div>
+          </div>
+        `).join('')
+        : '<div class="empty-state">Sin gastos este mes</div>';
+    }
+
+    initListeners();
+  </script>
 </body>
 </html>
